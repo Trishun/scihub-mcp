@@ -9,7 +9,10 @@ import asyncio
 import logging
 from typing import Any
 
+import fastmcp
 from fastmcp import FastMCP
+
+from scihub_mcp.config import parse_args, configure_server
 from scihub_mcp.search import (
     download_paper,
     search_paper_by_doi,
@@ -102,8 +105,23 @@ async def download_scihub_pdf(pdf_url: str, output_path: str) -> str:
 
 
 def main() -> None:
-    logging.info("Starting Sci-Hub MCP Server")
-    mcp.run(transport="stdio")
+    args = parse_args()
+    configure_server(args)
+
+    logging.info(
+        "Starting Sci-Hub MCP server transport=%s host=%s port=%d streamable_http_path=%s",
+        args.transport,
+        args.host,
+        args.port,
+        fastmcp.settings.streamable_http_path,
+    )
+    try:
+        if args.transport == "sse":
+            mcp.run(transport="sse", show_banner=False)
+        else:
+            mcp.run(transport=args.transport, show_banner=False)
+    except (KeyboardInterrupt, asyncio.CancelledError):
+        logging.info("Sci-Hub MCP server stopped.")
 
 
 if __name__ == "__main__":

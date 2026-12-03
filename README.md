@@ -116,7 +116,28 @@ download_scihub_pdf(
 
 ## Configuration
 
-No environment variables required. The server uses public CrossRef and Sci-Hub mirror endpoints by default.
+The server defaults to `stdio`, which is suitable for MCP clients that launch it as a subprocess. Network transports can be configured with command-line flags or environment variables; command-line values take precedence over environment variables.
+
+| Setting | CLI flag | Environment variable | Default |
+| --- | --- | --- | --- |
+| Transport | `--transport` | `MCP_TRANSPORT` | `stdio` |
+| Bind host (network transports) | `--host` | `MCP_HOST` | `127.0.0.1` |
+| Port (network transports) | `--port` | `MCP_PORT` | `8000` |
+| Streamable HTTP endpoint | `--streamable-http-path` | `MCP_STREAMABLE_HTTP_PATH` | `/mcp` |
+| SSE endpoint | `--sse-path` | `MCP_SSE_PATH` | `/sse` |
+| SSE message endpoint | `--message-path` | `MCP_MESSAGE_PATH` | `/messages/` |
+
+Supported transports are `stdio`, `sse`, and `streamable-http`. `stdio` does not expose an HTTP endpoint. By default, SSE clients connect to `GET /sse` and send messages to `POST /messages/`; streamable HTTP clients use `/mcp`. Paths are normalized to start with `/`; the SSE message path also ends with `/`.
+
+For example, start the streamable HTTP transport on the local machine:
+
+```bash
+scihub-mcp --transport streamable-http --host 127.0.0.1 --port 8000
+```
+
+The default endpoint is `http://127.0.0.1:8000/mcp`. The server does not provide authentication. Keep it bound to loopback unless remote access is protected by an appropriately secured proxy, tunnel, or equivalent access control; explicitly binding to a public interface can expose all server tools to unauthenticated clients.
+
+The server uses public CrossRef and Sci-Hub mirror endpoints by default.
 
 **Sci-Hub mirrors** (tried in order, first success wins):
 
