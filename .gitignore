@@ -4,6 +4,7 @@ __pycache__/
 *.pyo
 *.pyd
 .Python
+out/
 
 # Virtual environments
 .venv/
@@ -24,6 +25,7 @@ build/
 .idea/
 *.swp
 *.swo
+.junie/plans
 
 # OS
 .DS_Store
